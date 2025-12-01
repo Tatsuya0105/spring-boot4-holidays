@@ -33,28 +33,20 @@ public class HolidayService {
 		Map<String, PublicHoliday> byDate2 = list2.stream()
 				.collect(Collectors.toMap(h -> h.date().toString(), h -> h));
 
-		List<PublicHoliday> shared = new ArrayList<>();
-		List<PublicHoliday> only1 = new ArrayList<>();
-		List<PublicHoliday> only2 = new ArrayList<>();
+		List<PublicHoliday> shared = byDate1.keySet().stream()
+				.filter(byDate2::containsKey)
+				.map(byDate1::get)
+				.collect(Collectors.toList());
 
-		// country1 側基準
-		for (var entry : byDate1.entrySet()) {
-			var date = entry.getKey();
-			var h1 = entry.getValue();
-			var h2 = byDate2.get(date);
-			if (h2 != null) {
-				shared.add(h1);
-			} else {
-				only1.add(h1);
-			}
-		}
-		// country2 にしかないもの
-		for (var entry : byDate2.entrySet()) {
-			if (!byDate1.containsKey(entry.getKey())) {
-				only2.add(entry.getValue());
-			}
-		}
+		List<PublicHoliday> only1 = byDate1.keySet().stream()
+				.filter(k -> !byDate2.containsKey(k))
+				.map(byDate1::get)
+				.collect(Collectors.toList());
 
+		List<PublicHoliday> only2 = byDate2.keySet().stream()
+				.filter(k -> !byDate1.containsKey(k))
+				.map(byDate2::get)
+				.collect(Collectors.toList());
 		return new HolidayComparison(c1, c2, only1, only2, shared);
 	}
 
